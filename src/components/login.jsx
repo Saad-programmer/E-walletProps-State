@@ -1,8 +1,28 @@
-import Header from "./header"
-import Footer from "./footer"
+// components/Login.jsx
+import React, { useState } from 'react';
+import Header from "./Header";
+import Footer from "./Footer";
+import findUserByMail from '../database';
 
+const Login = ({ onLogin }) => {
+  // États pour le formulaire
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
 
-export default function Login() {
+  // Gestionnaire de soumission
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    
+    const user = findUserByMail(email, password);
+    
+    if (user) {
+      onLogin(user);
+    } else {
+      setError('Email ou mot de passe incorrect');
+    }
+  };
+
   return (
     <>
       <Header />
@@ -12,11 +32,13 @@ export default function Login() {
           <p>
             Accédez à votre E-Wallet en toute sécurité et gérez vos transactions en toute confiance.
           </p>
-          <form className="login-form">
+          <form className="login-form" onSubmit={handleSubmit}>
             <div className="input-group">
               <input
                 type="email"
                 placeholder="Adresse e-mail"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
@@ -24,10 +46,13 @@ export default function Login() {
               <input
                 type="password"
                 placeholder="Mot de passe"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 required
               />
             </div>
-            <button type="button" className="btn btn-primary">
+            {error && <div className="error-message" style={{color: 'red', marginBottom: '15px'}}>{error}</div>}
+            <button type="submit" className="btn btn-primary">
               Se connecter
             </button>
           </form>
@@ -38,5 +63,7 @@ export default function Login() {
       </section>
       <Footer />
     </>
-  )
-}
+  );
+};
+
+export default Login;
